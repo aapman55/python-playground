@@ -88,11 +88,11 @@ def process_image(
 if __name__ == "__main__":
 
     from pathlib import Path
-    root_folder = "E:/OneDrive/fayinschool.nl/Projecten - Documents/Nieuwe werkboeken/ABC-作業/下學期/六年级"
+    root_folder = "E:/OneDrive/fayinschool.nl/Projecten - Documents/Nieuwe werkboeken/ABC-作業/下學期\六年级\JPG"
     edited_postfix = "_edited"
 
     # Example usage: enlarge 2×
-    for img in Path(root_folder).rglob("*.png"):
+    for img in Path(root_folder).rglob("*.jpg"):
         if img.name.endswith(edited_postfix+img.suffix):
             continue
 
@@ -102,7 +102,7 @@ if __name__ == "__main__":
             output_path=(img.parent / (img.stem + edited_postfix +img.suffix) ).as_posix(),
             scale_factor=4.0,           # enlarge by 2 times
             brightness_factor=1,
-            contrast_factor=3,
+            contrast_factor=2,
             sharpness_factor=2,
             pure_bw=True               # set True for 1-bit B/W (PNG recommended)
         )
