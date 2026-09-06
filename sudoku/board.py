@@ -1,16 +1,10 @@
 from __future__ import annotations
 
+from functools import total_ordering
 from itertools import compress
 from typing import Optional
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
-
-def zeros(n: int) -> list[int]:
-    return [0] * n
-
-
-def ones(n: int) -> list[int]:
-    return [1] * n
 
 def reshape(one_d_list: list[int], new_width) -> list[list[int]]:
     if len(one_d_list) % new_width != 0:
@@ -44,9 +38,18 @@ class SudokuBoard(BaseModel):
 
         return self
 
+    @model_validator(mode="after")
+    def validate_cells(self) -> SudokuBoard:
+        if len(self.cells) != self.size**2:
+            raise ValueError(
+                "Check the amount of cells in the cells input. It should be the square of the board size."
+            )
+
+        return self
+
     @property
     def total_box_amount(self) -> int:
-        return self.size**2 / (self.box_width * self.box_height)
+        return int(self.size**2 / (self.box_width * self.box_height))
 
     def get_box(self, n=0) -> list[int]:
         """
@@ -106,6 +109,67 @@ class SudokuBoard(BaseModel):
 
         return list(compress(self.cells, chosen_cells))
 
+    def get_row(self, n=0) -> list[int]:
+        """
+        Get the nth row of the board.
+        :param n:
+        :return:
+        """
+        if n >= self.size or n < 0:
+            raise ValueError("Row index out of bounds!")
+
+        return self.cells[n*self.size: (n+ 1)*self.size]
+
+
+    def get_column(self, n=0) -> list[int]:
+        if n >= self.size or n < 0:
+            raise ValueError("Column index out of bounds!")
+
+        return self.cells[n::self.size]
+
+    def group_is_valid(self, cells: list[int]) -> bool:
+        """
+        Checks whether the element is valid. A cel
+        :param cells: A group is either a row, column or box. This cells input is a list of numbers.
+        :return:
+        """
+        if len(cells) != self.size:
+            raise ValueError("Invalid length!")
+
+        # Check if all elements are unique
+        if len(set(cells)) != len(cells):
+            print("The numbers in the cells are not unique!")
+            print(cells)
+            return False
+
+        if max(cells) != self.size or min(cells) != 1:
+            print(f"Values should be in the range of 1 and {self.size}")
+            print(cells)
+            return False
+
+        return True
+
+    def board_is_valid(self) -> bool:
+        # rows
+        for n in range(self.size):
+            if not self.group_is_valid(self.get_row(n)):
+                print(f"Invalid row {n}")
+                return False
+        # Columns
+        for n in range(self.size):
+            if not self.group_is_valid(self.get_column(n)):
+                print(f"Invalid column {n}")
+                return False
+        # Boxes
+        for n in range(self.total_box_amount):
+            if not self.group_is_valid(self.get_box(n)):
+                print(f"Invalid box {n}")
+                return False
+
+        return True
+
+
+
     def print_board(self) -> None:
         reshaped = reshape(self.cells, self.size)
         for row in reshaped:
@@ -117,10 +181,24 @@ class SudokuBoard(BaseModel):
             print(row)
 
 if __name__=="__main__":
-    s1 = SudokuBoard(size=9, box_width=3, box_height=3,cells=range(81))
+
+    valid_board = [
+        4, 6, 1, 3, 5, 2,
+        2, 3, 5, 4, 1, 6,
+        1, 4, 2,5, 6, 3,
+        3, 5, 6,1, 2, 4,
+        6, 1, 4, 2, 3, 5,
+        5, 2, 3, 6, 4, 1,
+    ]
+
+    s1 = SudokuBoard(size=6, box_width=3, box_height=2,cells=valid_board)
     for box in range(int(s1.total_box_amount)):
         s1.print_box(box)
         print("")
         print("")
 
     s1.print_board()
+    print(s1.get_row(0))
+    print(s1.get_column(5))
+    print(s1.board_is_valid())
+
