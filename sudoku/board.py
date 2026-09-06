@@ -127,6 +127,15 @@ class SudokuBoard(BaseModel):
 
         return self.cells[n::self.size]
 
+    def get_cell(self, row: int, col: int) -> int:
+        if row >= self.size or row < 0:
+            raise ValueError("Row index out of bounds!")
+
+        if col >= self.size or col < 0:
+            raise ValueError("Column index out of bounds!")
+
+        return self.cells[row*self.size + col]
+
     def group_is_valid(self, cells: list[int]) -> bool:
         """
         Checks whether the element is valid. A cel
@@ -197,25 +206,26 @@ class SudokuBoard(BaseModel):
 
 if __name__=="__main__":
 
-    # valid_board = [
-    #     4, 6, 1, 3, 5, 2,
-    #     2, 3, 5, 4, 1, 6,
-    #     1, 4, 2,5, 6, 3,
-    #     3, 5, 6,1, 2, 4,
-    #     6, 1, 4, 2, 3, 5,
-    #     5, 2, 3, 6, 4, 1,
-    # ]
-    #
-    # s1 = SudokuBoard(size=6, box_width=3, box_height=2,cells=valid_board)
-    # for box in range(int(s1.total_box_amount)):
-    #     s1.print_box(box)
-    #     print("")
-    #     print("")
-    #
-    # s1.print_board()
-    # print(s1.get_row(0))
-    # print(s1.get_column(5))
-    # print(s1.board_is_valid())
-    SudokuBoard.generate_board(size=6,box_width=3,box_height=2).print_board()
+    valid_board = [
+        4, 6, 1, 3, 5, 2,
+        2, 3, 5, 4, 1, 6,
+        1, 4, 2,5, 6, 3,
+        3, 5, 6,1, 2, 4,
+        6, 1, 4, 2, 3, 5,
+        5, 2, 3, 6, 4, 1,
+    ]
 
+    s1 = SudokuBoard(size=6, box_width=3, box_height=2,cells=valid_board)
+    for box in range(int(s1.total_box_amount)):
+        s1.print_box(box)
+        print("")
+        print("")
+
+    s1.print_board()
+    print("")
+    print(s1.get_row(0))
+    print(s1.get_column(5))
+    print(s1.board_is_valid())
+
+    print(s1.get_cell(row=5,col=0))
 
