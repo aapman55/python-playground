@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 from functools import total_ordering
 from itertools import compress
 from typing import Optional
@@ -180,25 +181,42 @@ class SudokuBoard(BaseModel):
         for row in reshaped:
             print(row)
 
+    @classmethod
+    def generate_board(cls, size: int= 6, box_width:int = 3, box_height:int=2) -> SudokuBoard:
+        cells = [n+1 for n in range(size)]*size
+
+        while True:
+            random.shuffle(cells)
+            s = SudokuBoard(
+                cells=cells,
+                size=size,
+                box_width=box_width,
+                box_height=box_height,
+            )
+            if s.board_is_valid():
+                return s
+
 if __name__=="__main__":
 
-    valid_board = [
-        4, 6, 1, 3, 5, 2,
-        2, 3, 5, 4, 1, 6,
-        1, 4, 2,5, 6, 3,
-        3, 5, 6,1, 2, 4,
-        6, 1, 4, 2, 3, 5,
-        5, 2, 3, 6, 4, 1,
-    ]
+    # valid_board = [
+    #     4, 6, 1, 3, 5, 2,
+    #     2, 3, 5, 4, 1, 6,
+    #     1, 4, 2,5, 6, 3,
+    #     3, 5, 6,1, 2, 4,
+    #     6, 1, 4, 2, 3, 5,
+    #     5, 2, 3, 6, 4, 1,
+    # ]
+    #
+    # s1 = SudokuBoard(size=6, box_width=3, box_height=2,cells=valid_board)
+    # for box in range(int(s1.total_box_amount)):
+    #     s1.print_box(box)
+    #     print("")
+    #     print("")
+    #
+    # s1.print_board()
+    # print(s1.get_row(0))
+    # print(s1.get_column(5))
+    # print(s1.board_is_valid())
+    SudokuBoard.generate_board(size=6,box_width=3,box_height=2).print_board()
 
-    s1 = SudokuBoard(size=6, box_width=3, box_height=2,cells=valid_board)
-    for box in range(int(s1.total_box_amount)):
-        s1.print_box(box)
-        print("")
-        print("")
-
-    s1.print_board()
-    print(s1.get_row(0))
-    print(s1.get_column(5))
-    print(s1.board_is_valid())
 
