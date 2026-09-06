@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import random
-from functools import total_ordering
 from itertools import compress
 from typing import Optional
-from pydantic import BaseModel, Field, PrivateAttr, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 
 def reshape(one_d_list: list[int], new_width) -> list[list[int]]:
